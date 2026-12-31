@@ -1,3 +1,4 @@
 build/
+my/
 *.vcd
-.DS_Store
+*.bmp

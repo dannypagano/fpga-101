@@ -1,41 +1,44 @@
 # fpga-101
 
-Hands-on lessons for learning FPGA design in SystemVerilog. Everything runs in simulation with free tools, so you don't need an FPGA board to start.
+Hands-on lessons for learning FPGA design in SystemVerilog, in small steps. Everything runs in simulation with free tools, so you don't need an FPGA board to start.
 
-| Lesson | What you build | Status |
+**Start by opening `docs/index.html` in a browser.** The lessons are there, with tables to fill in, waveforms to step through and a cheat sheet. This repository also holds the code you'll edit and run.
+
+| Lesson | What you do | Status |
 | --- | --- | --- |
-| [0. Clocks, bits and Verilog](lesson0/) | The basics: signals, clocks and syntax, with a short warm-up | Ready |
-| [1. Your first circuit](lesson1/) | An LED blinker and a pixel counter | Ready |
-| 2. Video timing | 1080p timing and a test pattern saved as an image | Planned |
-| 3. Serial port | Text sent from the FPGA to a computer | Planned |
-| 4. Crossing between clocks | Safe data transfer between two clocks | Planned |
-| 5. A 3×3 image filter | A streaming filter checked against Python | Planned |
+| 0. How a circuit thinks | Learn the ideas in the browser. Nothing to install | Ready |
+| [1. Your first circuit](lesson1/) | Run an LED blinker, break it, then write a pixel counter | Ready |
+| [2. Video timing](lesson2/) | Build the signals that drive a display, then draw a 1080p picture | Ready |
+| 3. Serial port | Send text from the FPGA to a computer | Planned |
+| 4. Crossing between clocks | Move data safely between two clocks | Planned |
+| 5. A 3×3 image filter | Build a streaming filter checked against Python | Planned |
 
-## Start here
+## Set up
 
 Install [Verilator](https://formulae.brew.sh/formula/verilator), which runs the circuits, and [Surfer](https://formulae.brew.sh/formula/surfer), which draws their signals. On a Mac with [Homebrew](https://brew.sh):
 
 ```sh
 brew install verilator surfer
+git clone https://github.com/dannypagano/fpga-101.git ~/fpga-lessons
+cd ~/fpga-lessons/lesson1
+make start
 ```
 
-Then run the first example:
+`make start` copies the files you edit into `my/`. Git ignores that folder, so updating the lessons never touches your work.
 
-```sh
-git clone https://github.com/dannypagano/fpga-101.git
-cd fpga-101/lesson0
-make demo
-```
+## What's in each lesson folder
 
-You should see `PASS: demo`. If you already know clocks and Verilog syntax, skip to [lesson 1](lesson1/).
-
-## Interactive version
-
-Open `docs/index.html` in a browser for the full lessons, with waveforms you can step through and an editor that saves your work in that browser.
+| Folder | What it holds |
+| --- | --- |
+| `my/` | Your copies. The only files you edit |
+| `start/` | Teaching versions: plain numbers, and everything you need in one file |
+| `tests/` | Test benches, which drive your circuit and check it |
+| `answers/` | Finished teaching versions |
+| `full/` | The same circuits with settings, as you'd write them for real use |
 
 ## Tested with
 
-Verilator 5.020 on Ubuntu 24.04. Newer versions and macOS haven't been tested yet.
+Verilator 5.020 on Ubuntu 24.04.
 
 ## License
 

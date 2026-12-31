@@ -1,25 +1,43 @@
-# make blinky     run the worked example
-# make exercise   run your pixel counter
-# make solution   run the reference answer
-# make clean      delete generated files
-VFLAGS = --binary --timing --trace --timescale 1ns/1ps -Wno-fatal
+# LESSON 1
+#   make start     create the files you edit, in my/
+#   make blinky    test my/blinky.sv
+#   make pixel     test my/pixel_counter.sv
+#   make answers   run the finished versions
+#   make full      run the full versions, with settings
+#   make clean     delete generated files (never my/)
+#
+# Build messages are hidden unless there is a mistake to fix.
 
-.PHONY: blinky exercise solution clean
+SHELL = /bin/bash
+.PHONY: start blinky pixel answers full clean
 
-blinky:
-	@mkdir -p build
-	verilator --quiet-exit $(VFLAGS) --top-module tb_blinky --Mdir build/blinky rtl/blinky.sv tb/tb_blinky.sv
-	./build/blinky/Vtb_blinky
+# run,NAME,FILES: build a test, run it, and hide the simulator's closing line
+define run
+@mkdir -p build
+@verilator --binary --timing --trace --timescale 1ns/1ns -Wno-fatal --top-module $(1) --Mdir build/$(@)_$(1) $(2) > build/$(@)_$(1).log 2>&1 || (grep -A 6 '%Error' build/$(@)_$(1).log | head -30; exit 1)
+@./build/$(@)_$(1)/V$(1) | grep -v 'Verilog $$finish'
+endef
 
-exercise:
-	@mkdir -p build
-	verilator --quiet-exit $(VFLAGS) --top-module tb_pixel_counter --Mdir build/exercise exercise/pixel_counter.sv tb/tb_pixel_counter.sv
-	./build/exercise/Vtb_pixel_counter
+# Copy the starter files into my/, but never replace your work.
+start:
+	@mkdir -p my
+	@for f in blinky.sv pixel_counter.sv; do if [ -e my/$$f ]; then echo "Already there: $(CURDIR)/my/$$f"; else cp start/$$f my/$$f; echo "Created: $(CURDIR)/my/$$f"; fi; done
 
-solution:
-	@mkdir -p build
-	verilator --quiet-exit $(VFLAGS) --top-module tb_pixel_counter --Mdir build/solution solution/pixel_counter.sv tb/tb_pixel_counter.sv
-	./build/solution/Vtb_pixel_counter
+my/%.sv:
+	@echo "Run 'make start' first. It creates my/$*.sv for you to edit."; exit 1
+
+blinky: my/blinky.sv
+	$(call run,test_blinky,my/blinky.sv tests/test_blinky.sv)
+
+pixel: my/pixel_counter.sv
+	$(call run,test_pixel_counter,my/pixel_counter.sv tests/test_pixel_counter.sv)
+
+answers:
+	$(call run,test_blinky,start/blinky.sv tests/test_blinky.sv)
+	$(call run,test_pixel_counter,answers/pixel_counter.sv tests/test_pixel_counter.sv)
+
+full:
+	$(call run,test_full,full/blinky.sv full/pixel_counter.sv tests/test_full.sv)
 
 clean:
-	rm -rf build *.vcd
+	rm -rf build *.vcd *.bmp

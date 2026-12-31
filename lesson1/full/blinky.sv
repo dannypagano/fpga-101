@@ -1,13 +1,13 @@
-// Toggles an LED every HALF_PERIOD clock cycles.
+// LED BLINKER, full version. The same circuit, but the numbers are settings.
 module blinky #(
-    parameter int HALF_PERIOD = 12_000_000
+    parameter int HALF_PERIOD = 12_000_000    // ticks between flips (a default)
 ) (
     input  logic clk,
     input  logic rst,
     output logic led
 );
-    localparam int W = $clog2(HALF_PERIOD);   // bits needed to count that far
-    localparam logic [W-1:0] LAST = W'(HALF_PERIOD - 1);
+    localparam int W = $clog2(HALF_PERIOD);               // bits needed
+    localparam logic [W-1:0] LAST = W'(HALF_PERIOD - 1);  // last count
 
     logic [W-1:0] count;
 
