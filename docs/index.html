@@ -19,7 +19,11 @@ a{color:var(--act)}
 .board{background:var(--board);color:#fff}.board a{color:#fff}
 .top{background:var(--deep);color:#fff;padding:0 max(5vw,16px)}.top .in{display:flex;align-items:center;gap:16px;min-height:52px}
 .top a{color:#fff;font-weight:600;text-decoration:none;display:flex;align-items:center;min-height:44px}.top span{margin-left:auto;font-size:14px;text-align:right}
-code,pre,textarea{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace}code{font-size:.92em;overflow-wrap:anywhere}
+code,pre,textarea{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace}code{font-size:.9em;overflow-wrap:anywhere}
+:not(pre)>code{background:light-dark(#f1e6e3,#2b2020);border:1px solid light-dark(#cfbab5,#5a4644);border-radius:5px;padding:.1em .38em;font-weight:600;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+td code{overflow-wrap:break-word}.why code{background:var(--bg)}.board :not(pre)>code{background:#ffffff1f;border-color:#ffffff40}.gates code{justify-self:start}
+dfn{font-style:normal;font-weight:600;background:light-dark(#fbe3cb,#4a3020);border-radius:5px;padding:.1em .38em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+p,li,td{line-height:1.75}
 pre{background:var(--pad);padding:14px 16px;margin:12px 0;overflow-x:auto;font-size:14px;line-height:1.55;border-radius:6px;tab-size:4}
 pre code{overflow-wrap:normal}
 button{font:600 15px "IBM Plex Sans",sans-serif;min-height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--act);background:none;color:var(--act);cursor:pointer}
@@ -68,46 +72,46 @@ textarea{width:100%;font-size:16px;line-height:1.5;padding:14px;border:1px solid
 <nav class="nav" aria-label="Lesson 0 steps"><div class="in" id="steps0"></div></nav>
 
 <section class="step band" id="signals"><div class="in"><h2>Signals are voltages read as 0 or 1</h2>
-<p>A wire carries a voltage. A digital input doesn't measure it, it only decides between two answers: low means 0 and high means 1.</p>
+<p>A wire carries a voltage. A digital input doesn't measure it, it only decides between two answers: low means <code>0</code> and high means <code>1</code>.</p>
 <p>A common rule is that below 35% of the supply voltage reads as 0, and above 65% reads as 1. On a 1.8 V input, that's below 0.63 V and above 1.17 V. In between, the result isn't guaranteed, so a good signal crosses that gap quickly.</p>
 <p><b>Voltages have to match.</b> Chips use different supplies, such as 1.2, 1.8 or 3.3 V. A 3.3 V signal can damage a pin made for 1.8 V, so check both datasheets before you connect two parts. Connect their grounds too, because a voltage only means something compared with a shared ground.</p>
 <h3>Several bits make a number</h3>
-<p>One wire holds one <b>bit</b>. Eight wires side by side hold an 8-bit number, where each bit is worth twice the one to its right. A group of wires like this is called a <b>bus</b>. Click the bits, then keep pressing Add 1 until it runs past 255.</p>
+<p>One wire holds one <dfn>bit</dfn>. Eight wires side by side hold an 8-bit number, where each bit is worth twice the one to its right. A group of wires like this is called a <dfn>bus</dfn>. Click the bits, then keep pressing Add 1 until it runs past 255.</p>
 <div class="board" style="border-radius:8px"><div class="sim" id="simBits"></div></div>
 <p>The number of bits is fixed when you design the circuit. With <i>n</i> bits you can count from 0 to 2<sup><i>n</i></sup> − 1. Add 1 to the largest value and it wraps to 0, with no error.</p>
 </div></section>
 
 <section class="step band" id="gates"><div class="in"><h2>Logic combines signals</h2>
-<p>A gate takes bits in and gives a bit out. Set <code>a</code> and <code>b</code> and watch all four results.</p>
+<p>A <dfn>gate</dfn> takes bits in and gives a bit out. Set <code>a</code> and <code>b</code> and watch all four results.</p>
 <div class="board" style="border-radius:8px"><div class="sim" id="simGate"></div></div>
-<p>Another part you'll use constantly is the <b>selector</b>, usually called a multiplexer or mux. It passes one of two inputs through: <code>y = sel ? b : a</code>. An <code>if</code> in your code usually becomes one of these.</p>
-<p>Logic like this is called <b>combinational</b>. It has no memory, so the output depends only on what the inputs are now.</p>
+<p>Another part you'll use constantly is the <dfn>selector</dfn>, usually called a <dfn>multiplexer</dfn> or <dfn>mux</dfn>. It passes one of two inputs through: <code>y = sel ? b : a</code>. An <code>if</code> in your code usually becomes one of these.</p>
+<p>Logic like this is called <dfn>combinational</dfn>. It has no memory, so the output depends only on what the inputs are now.</p>
 <h3>What's inside the FPGA</h3>
-<p>An FPGA doesn't contain your gates as such. It has thousands of small lookup tables, each with a few inputs and a stored answer for every combination of them. Next to them are registers, which you'll meet next, and wiring that can be configured to join it all up. The tools turn your code into settings for those parts.</p>
+<p>An FPGA doesn't contain your gates as such. It has thousands of small <dfn>lookup tables</dfn>, each with a few inputs and a stored answer for every combination of them. Next to them are registers, which you'll meet next, and wiring that can be configured to join it all up. The tools turn your code into settings for those parts.</p>
 <h3>Logic takes time</h3>
-<p>A signal needs a moment to pass through each table and wire, often a fraction of a nanosecond to a few nanoseconds. That's the <b>propagation delay</b>. While it settles, an output can briefly show a wrong value. The clock exists to deal with that.</p>
+<p>A signal needs a moment to pass through each table and wire, often a fraction of a nanosecond to a few nanoseconds. That's the <dfn>propagation delay</dfn>. While it settles, an output can briefly show a wrong value. The clock exists to deal with that.</p>
 </div></section>
 
 <section class="step band" id="clock"><div class="in"><h2>The clock says when to look</h2>
-<p>A clock is a signal that switches between 0 and 1 at a steady rate, usually made by a small crystal oscillator on the board. The moment it goes from 0 to 1 is the <b>rising edge</b>, or tick.</p>
-<p>A <b>register</b>, also called a flip-flop, copies its input <code>d</code> to its output <code>q</code> on the rising edge. The rest of the time it ignores <code>d</code> and holds what it has.</p>
+<p>A <dfn>clock</dfn> is a signal that switches between 0 and 1 at a steady rate, usually made by a small crystal oscillator on the board. The moment it goes from 0 to 1 is the <dfn>rising edge</dfn>, or <dfn>tick</dfn>.</p>
+<p>A <dfn>register</dfn>, also called a <dfn>flip-flop</dfn>, copies its input <code>d</code> to its output <code>q</code> on the rising edge. The rest of the time it ignores <code>d</code> and holds what it has.</p>
 <p>Press Next rising edge, flip <code>d</code> twice, then press Next rising edge again. <code>q</code> never notices, while <code>~d</code>, which is plain logic, follows straight away. Then flip <code>d</code> once and see when <code>q</code> catches up.</p>
 <div class="board" style="border-radius:8px"><div class="sim" id="simFF"></div></div>
 <h3>Why everything shares a clock</h3>
 <p>Most of a design is the same pattern repeated: registers, then logic, then more registers. A tick releases new values, the logic has until the next tick to settle, and then the next registers store the finished result. Nobody looks while the values are still changing.</p>
 <h3>How fast it can go</h3>
-<p>The time between ticks is the <b>period</b>, which is 1 divided by the frequency.</p>
+<p>The time between ticks is the <dfn>period</dfn>, which is 1 divided by the frequency.</p>
 <table><thead><tr><th>Clock</th><th>Period</th><th>Example</th></tr></thead><tbody>
 <tr><td>12 MHz</td><td>83.3 ns</td><td>A common oscillator on FPGA boards</td></tr>
 <tr><td>100 MHz</td><td>10 ns</td><td>A typical FPGA design</td></tr>
 <tr><td>148.5 MHz</td><td>6.73 ns</td><td>1080p at 60 Hz, one pixel per tick</td></tr></tbody></table>
-<p>The input must be steady for a short time before the edge, called <b>setup time</b>, and after it, called <b>hold time</b>. So the slowest path between two registers sets your top speed. If it takes longer than the period allows, the register can store a wrong value. The tools check this for you in a timing report.</p>
-<p>If a path is too slow, you split the logic in two and put a register in the middle. The result arrives one tick later, but the clock can run faster. This is called <b>pipelining</b>.</p>
+<p>The input must be steady for a short time before the edge, called <dfn>setup time</dfn>, and after it, called <dfn>hold time</dfn>. So the slowest path between two registers sets your top speed. If it takes longer than the period allows, the register can store a wrong value. The tools check this for you in a timing report.</p>
+<p>If a path is too slow, you split the logic in two and put a register in the middle. The result arrives one tick later, but the clock can run faster. This is called <dfn>pipelining</dfn>.</p>
 <h3>Two more control signals</h3>
 <ul>
-<li><b>Reset</b> puts registers into a known starting state.</li>
-<li><b>Enable</b> tells a register whether to store on this tick or keep its value. Use it to slow something down, rather than making a second clock.</li></ul>
-<p>Signals that don't follow your clock, such as a button or another chip's output, can change right at the edge and leave a register briefly undecided. That's called <b>metastability</b>, and lesson 4 shows how to handle it.</p>
+<li><dfn>Reset</dfn> puts registers into a known starting state.</li>
+<li><dfn>Enable</dfn> tells a register whether to store on this tick or keep its value. Use it to slow something down, rather than making a second clock.</li></ul>
+<p>Signals that don't follow your clock, such as a button or another chip's output, can change right at the edge and leave a register briefly undecided. That's called <dfn>metastability</dfn>, and lesson 4 shows how to handle it.</p>
 </div></section>
 
 <section class="step band" id="verilog"><div class="in"><h2>Read the code</h2>
@@ -115,7 +119,7 @@ textarea{width:100%;font-size:16px;line-height:1.5;padding:14px;border:1px solid
 <pre id="demoSrc"></pre>
 <table><thead><tr><th>You see</th><th>It means</th></tr></thead><tbody>
 <tr><td><code>module … endmodule</code></td><td>One block of circuit, with a name</td></tr>
-<tr><td><code>input</code>, <code>output</code></td><td>The block's connections to the outside, called ports</td></tr>
+<tr><td><code>input</code>, <code>output</code></td><td>The block's connections to the outside, called <dfn>ports</dfn></td></tr>
 <tr><td><code>logic</code></td><td>A signal. Older code uses <code>wire</code> and <code>reg</code> instead, and <code>reg</code> doesn't always mean a register</td></tr>
 <tr><td><code>[3:0]</code></td><td>Four bits, numbered 3 down to 0. With no brackets, it's one bit</td></tr>
 <tr><td><code>assign</code></td><td>Plain logic, connected permanently. It isn't a step that runs once</td></tr>
@@ -134,8 +138,8 @@ textarea{width:100%;font-size:16px;line-height:1.5;padding:14px;border:1px solid
 
 <h3>Operators</h3>
 <table><tbody>
-<tr><td><code>&amp;</code> <code>|</code> <code>^</code> <code>~</code></td><td>AND, OR, XOR and NOT on each bit separately</td></tr>
-<tr><td><code>&amp;&amp;</code> <code>||</code> <code>!</code></td><td>AND, OR and NOT on true or false, where any value except 0 is true</td></tr>
+<tr><td><code>&amp;</code> <code>|</code> <code>^</code> <code>~</code></td><td><b>AND</b>, <b>OR</b>, <b>XOR</b> and <b>NOT</b> on each bit separately</td></tr>
+<tr><td><code>&amp;&amp;</code> <code>||</code> <code>!</code></td><td><b>AND</b>, <b>OR</b> and <b>NOT</b> on true or false, where any value except 0 is true</td></tr>
 <tr><td><code>==</code> <code>!=</code> <code>&lt;</code></td><td>Compare, and give one bit</td></tr>
 <tr><td><code>+</code> <code>-</code> <code>*</code></td><td>Arithmetic, which builds an adder or multiplier</td></tr>
 <tr><td><code>s ? b : a</code></td><td>Choose <code>b</code> when <code>s</code> is true, otherwise <code>a</code></td></tr>
@@ -151,7 +155,7 @@ textarea{width:100%;font-size:16px;line-height:1.5;padding:14px;border:1px solid
 <p>Use <code>=</code> with <code>assign</code> and in <code>always_comb</code>. In a comparison, <code>&lt;=</code> still means "less than or equal".</p>
 
 <h3>Longer plain logic</h3>
-<p><code>always_comb</code> is plain logic with room for <code>if</code> and <code>case</code>. Give every output a value in every case. If one is left out, the circuit would have to remember the old value, which makes an unwanted memory called a <b>latch</b>.</p>
+<p><code>always_comb</code> is plain logic with room for <code>if</code> and <code>case</code>. Give every output a value in every case. If one is left out, the circuit would have to remember the old value, which makes an unwanted memory called a <dfn>latch</dfn>.</p>
 <pre>always_comb begin
     case (mode)
         2'd0:    y = a;
@@ -165,10 +169,10 @@ end</pre>
 <p>A <code>parameter</code> is a setting fixed when the circuit is built, and a <code>localparam</code> is a constant used inside the block. To use one module inside another, you place a copy of it:</p>
 <pre>blinky #(.HALF_PERIOD(5)) my_blinker (.clk(clk), .rst(rst), .led(led_out));</pre>
 <p>That's a <code>blinky</code> named <code>my_blinker</code>. The name after each dot is the module's own port, and the name in brackets is your signal. Writing just <code>.clk</code> connects two signals with the same name.</p>
-<p>Lesson 1 also uses <code>$clog2(N)</code>, which works out how many bits you need to count from 0 to N − 1, and <code>W'(x)</code>, which makes <code>x</code> exactly W bits wide.</p>
+<p>Lesson 1 also uses <code>$clog2(N)</code>, which works out how many bits you need to count from 0 to <code>N - 1</code>, and <code>W'(x)</code>, which makes <code>x</code> exactly <code>W</code> bits wide.</p>
 
 <h3>Code that never reaches the chip</h3>
-<p>A test bench runs only in the simulator, so it can do things hardware can't. <code>#5</code> waits five time units, <code>initial</code> runs once from the top like a normal program, and <code>$display</code> prints text.</p>
+<p>A <dfn>test bench</dfn> runs only in the simulator, so it can do things hardware can't. <code>#5</code> waits five time units, <code>initial</code> runs once from the top like a normal program, and <code>$display</code> prints text.</p>
 </div></section>
 
 <section class="step band" id="warmup"><div class="in"><h2>Try it</h2>
@@ -246,9 +250,9 @@ make blinky</pre>
 <section class="step band" id="idea"><div class="in"><h2>You're describing a circuit, not writing a program</h2>
 <p>In Python, lines run one after another. In an FPGA, every part of the circuit exists at once and works at the same time. Only two kinds of parts matter today.</p>
 <table><thead><tr><th>Part</th><th>What it does</th><th>How you write it</th></tr></thead><tbody>
-<tr><td>Plain logic</td><td>The output follows the inputs, with no memory</td><td><code>assign y = a &amp;&amp; b;</code></td></tr>
-<tr><td>Register</td><td>Remembers a value, and changes only when the clock ticks</td><td><code>always_ff @(posedge clk) q &lt;= d;</code></td></tr></tbody></table>
-<p>The clock is a signal that flips between 0 and 1 forever. Each rising edge is a tick. Between ticks, plain logic works out the next values. On the tick, every register stores its new value together.</p>
+<tr><td><dfn>Plain logic</dfn></td><td>The output follows the inputs, with no memory</td><td><code>assign y = a &amp;&amp; b;</code></td></tr>
+<tr><td><dfn>Register</dfn></td><td>Remembers a value, and changes only when the clock ticks</td><td><code>always_ff @(posedge clk) q &lt;= d;</code></td></tr></tbody></table>
+<p>The <dfn>clock</dfn> is a signal that flips between 0 and 1 forever. Each <dfn>rising edge</dfn> is a <dfn>tick</dfn>. Between ticks, plain logic works out the next values. On the tick, every register stores its new value together.</p>
 <h3>Read the blinker</h3>
 <p>A clock ticks millions of times a second, far too fast to see. So the blinker counts ticks and flips the LED each time it reaches a limit.</p>
 <pre>always_ff @(posedge clk) begin
@@ -264,16 +268,16 @@ make blinky</pre>
 end</pre>
 <ul>
 <li><b><code>always_ff @(posedge clk)</code></b> means "do this on every tick". It creates the registers <code>count</code> and <code>led</code>.</li>
-<li><b><code>rst</code></b> is reset. It puts the registers in a known state, because you shouldn't rely on what they hold at power-up.</li>
+<li><b><code>rst</code></b> is <dfn>reset</dfn>. It puts the registers in a known state, because you shouldn't rely on what they hold at power-up.</li>
 <li><b><code>&lt;=</code></b> means "store this at the tick". The right-hand side uses the values from before the tick, for every line at once.</li>
 <li><b><code>led &lt;= ~led</code></b> flips the LED. When no line that runs mentions <code>led</code>, it keeps its value. That's the memory.</li>
 <li><b><code>LAST</code></b> is <code>HALF_PERIOD - 1</code>, because counting starts at 0. Counting 0 to 4 takes five ticks.</li>
 </ul>
-<p><b>Widths matter.</b> Every signal has a fixed number of bits, and a counter that is too narrow silently wraps to 0. <code>$clog2(HALF_PERIOD)</code> works out how many bits you need.</p>
+<p><b>Widths matter.</b> Every signal has a fixed number of <dfn>bits</dfn>, and a counter that is too narrow silently wraps to 0. <code>$clog2(HALF_PERIOD)</code> works out how many bits you need.</p>
 </div></section>
 
 <section class="step band" id="test"><div class="in"><h2>Test it, look at it, break it</h2>
-<p>The file <code>tb/tb_blinky.sv</code> is a test bench: code that never goes on the chip. It makes a clock, holds reset, and compares the LED with the right answer on 40 ticks. It sets <code>HALF_PERIOD</code> to 5 so you don't simulate millions of ticks.</p>
+<p>The file <code>tb/tb_blinky.sv</code> is a <dfn>test bench</dfn>: code that never goes on the chip. It makes a clock, holds reset, and compares the LED with the right answer on 40 ticks. It sets <code>HALF_PERIOD</code> to 5 so you don't simulate millions of ticks.</p>
 <h3>See the signals</h3>
 <pre data-copy>surfer blinky.vcd</pre>
 <p>Add <code>clk</code>, <code>rst</code>, <code>count</code> and <code>led</code> from the <code>dut</code> block, short for "device under test". Then find these:</p>
