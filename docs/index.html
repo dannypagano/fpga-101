@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>FPGA lessons</title>
+<meta name="claude:search" content="A hands-on course for learning FPGA design in SystemVerilog, one lesson at a time. Step through live signal waveforms, read and copy the code, write the exercise in a saved editor, keep notes and tick off steps. Red circuit-board look with white panels. Also known as a Verilog tutorial, digital logic course or HDL workbook.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Saira+Semi+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;600&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#171212);--ink:light-dark(#1d1514,#f4ecea);--dim:light-dark(#66534f,#c0aca8);--board:light-dark(#a5161b,#6d1013);--deep:light-dark(#84090f,#4c090c);--pad:light-dark(#f5efed,#231a1a);--line:light-dark(#ddcfcb,#443433);--cop:#f0b27a;--act:light-dark(#a5161b,#ff9d92)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Saira Semi Condensed","Arial Narrow",sans-serif;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,6vw,52px)}h2{font-size:clamp(27px,4vw,36px)}h3{font-size:21px;margin-top:28px}
+p,li{max-width:68ch}p{margin:12px 0}
+a{color:var(--act)}
+[hidden]{display:none!important}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.in{max-width:1080px;margin:auto}
+.board{background:var(--board);color:#fff}.board a{color:#fff}
+.top{background:var(--deep);color:#fff;padding:0 max(5vw,16px)}.top .in{display:flex;align-items:center;gap:16px;min-height:52px}
+.top a{color:#fff;font-weight:600;text-decoration:none;display:flex;align-items:center;min-height:44px}.top span{margin-left:auto;font-size:14px;text-align:right}
+code,pre,textarea{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace}code{font-size:.92em;overflow-wrap:anywhere}
+pre{background:var(--pad);padding:14px 16px;margin:12px 0;overflow-x:auto;font-size:14px;line-height:1.55;border-radius:6px;tab-size:4}
+pre code{overflow-wrap:normal}
+button{font:600 15px "IBM Plex Sans",sans-serif;min-height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--act);background:none;color:var(--act);cursor:pointer}
+button.pri{background:var(--act);color:var(--bg)}
+.board button{border-color:#fff;color:#fff}.board button.pri{background:#fff;color:#84090f}
+:focus-visible{outline:3px solid var(--cop);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0}
+.sim{margin-top:22px;background:var(--deep);border-radius:8px;padding:14px 16px}
+.sim svg{display:block;width:100%}.sim text{font:600 14px "IBM Plex Mono",monospace;fill:#fff}
+.sim label{display:flex;align-items:center;gap:10px;min-height:44px}.sim input[type=range]{accent-color:var(--cop);width:130px}
+.led{width:44px;height:44px;border-radius:50%;border:4px solid #fff;background:#3a0507;flex:none}.led.on{background:var(--cop);box-shadow:0 0 0 6px #f0b27a55}
+.les{border-top:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 20px;padding:18px 0;align-items:center}
+.les p{margin:4px 0;color:var(--dim)}.les.next h3{color:var(--dim)}.les h3{margin:0}
+.nav{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line);padding:0 max(5vw,16px)}
+.nav .in{display:flex;overflow-x:auto;gap:22px}.nav a{flex:none;min-height:48px;display:flex;align-items:center;text-decoration:none;font-weight:600;font-size:15px}.nav a.ok::after{content:"\2713";margin-left:6px}
+.step{border-top:1px solid var(--line)}.step:first-of-type{border:0}
+.done{display:inline-flex;gap:10px;align-items:center;min-height:44px;font-weight:600;margin-top:18px;cursor:pointer}.done input{width:22px;height:22px;accent-color:var(--board)}
+table{border-collapse:collapse;width:100%;margin:14px 0}th,td{text-align:left;padding:10px 12px 10px 0;border-bottom:1px solid var(--line);vertical-align:top}
+details{border-top:1px solid var(--line);max-width:760px}details:last-of-type{border-bottom:1px solid var(--line)}summary{min-height:44px;display:flex;align-items:center;font-weight:600;cursor:pointer;color:var(--act)}summary::before{content:"+";width:20px;font-weight:600}details[open]>summary::before{content:"\2212"}
+textarea{width:100%;font-size:16px;line-height:1.5;padding:14px;border:1px solid var(--line);border-radius:6px;background:var(--pad);color:var(--ink);tab-size:4}
+#code{height:560px;white-space:pre;overflow:auto;font-size:16px}#notes{height:180px;font-family:inherit}
+.st{color:var(--dim);font-size:14px}
+@media(max-width:600px){.les{grid-template-columns:minmax(0,1fr)}pre{font-size:13px}}
+</style></head><body>
+<div class="top"><div class="in"><a href="#course">FPGA lessons</a><span id="sync" role="status">Loading saved work</span></div></div>
+
+<main id="course">
+<div class="band board"><div class="in">
+<h1>Learn to design circuits, one clock tick at a time</h1>
+<p>Press Tick. The counter moves only on the clock's rising edge, and the LED flips when the counter wraps around.</p>
+<div class="sim" id="simA"></div>
+</div></div>
+<div class="band"><div class="in"><h2>Lessons</h2><div id="list" style="margin-top:20px"></div></div></div>
+</main>
+
+<main id="lesson-1" hidden>
+<div class="band board"><div class="in">
+<h1>Your first circuit</h1>
+<p>You'll read, run and break a small circuit, then write one yourself: a pixel counter, a first piece of the timing that drives a display. Plan on one or two evenings. You don't need an FPGA board.</p>
+</div></div>
+<nav class="nav" aria-label="Lesson steps"><div class="in" id="steps"></div></nav>
+
+<section class="step band" id="setup"><div class="in"><h2>Set up your Mac</h2>
+<p>You need two free tools. <a href="https://formulae.brew.sh/formula/verilator">Verilator</a> turns your circuit into a program you can run, and <a href="https://formulae.brew.sh/formula/surfer">Surfer</a> draws its signals over time.</p>
+<p>In Terminal, install both. This needs <a href="https://brew.sh">Homebrew</a>. Skip the first line if you already have Apple's command line tools.</p>
+<pre data-copy>xcode-select --install
+brew install verilator surfer</pre>
+<p>Next, get the lesson files. This button copies a command that creates them in <code>~/fpga-lessons/lesson1</code>. If that folder exists, it stops instead of overwriting your work.</p>
+<div class="row"><button class="pri" id="mk">Copy the setup command</button><span class="st" id="mkst" role="status"></span></div>
+<p>Paste it into Terminal and press Return, then run the example:</p>
+<pre data-copy>cd ~/fpga-lessons/lesson1
+make blinky</pre>
+<p>Expect some build messages, then <code>PASS: blinky</code>. The code was tested on Linux with Verilator 5.020. Homebrew installs a newer version.</p>
+</div></section>
+
+<section class="step band" id="idea"><div class="in"><h2>You're describing a circuit, not writing a program</h2>
+<p>In Python, lines run one after another. In an FPGA, every part of the circuit exists at once and works at the same time. Only two kinds of parts matter today.</p>
+<table><thead><tr><th>Part</th><th>What it does</th><th>How you write it</th></tr></thead><tbody>
+<tr><td>Plain logic</td><td>The output follows the inputs, with no memory</td><td><code>assign y = a &amp;&amp; b;</code></td></tr>
+<tr><td>Register</td><td>Remembers a value, and changes only when the clock ticks</td><td><code>always_ff @(posedge clk) q &lt;= d;</code></td></tr></tbody></table>
+<p>The clock is a signal that flips between 0 and 1 forever. Each rising edge is a tick. Between ticks, plain logic works out the next values. On the tick, every register stores its new value together.</p>
+<h3>Read the blinker</h3>
+<p>A clock ticks millions of times a second, far too fast to see. So the blinker counts ticks and flips the LED each time it reaches a limit.</p>
+<pre>always_ff @(posedge clk) begin
+    if (rst) begin
+        count &lt;= '0;
+        led   &lt;= 1'b0;
+    end else if (count == LAST) begin
+        count &lt;= '0;
+        led   &lt;= ~led;
+    end else begin
+        count &lt;= count + 1'b1;
+    end
+end</pre>
+<ul>
+<li><b><code>always_ff @(posedge clk)</code></b> means "do this on every tick". It creates the registers <code>count</code> and <code>led</code>.</li>
+<li><b><code>rst</code></b> is reset. It puts the registers in a known state, because you shouldn't rely on what they hold at power-up.</li>
+<li><b><code>&lt;=</code></b> means "store this at the tick". The right-hand side uses the values from before the tick, for every line at once.</li>
+<li><b><code>led &lt;= ~led</code></b> flips the LED. When no line that runs mentions <code>led</code>, it keeps its value. That's the memory.</li>
+<li><b><code>LAST</code></b> is <code>HALF_PERIOD - 1</code>, because counting starts at 0. Counting 0 to 4 takes five ticks.</li>
+</ul>
+<p><b>Widths matter.</b> Every signal has a fixed number of bits, and a counter that is too narrow silently wraps to 0. <code>$clog2(HALF_PERIOD)</code> works out how many bits you need.</p>
+</div></section>
+
+<section class="step band" id="test"><div class="in"><h2>Test it, look at it, break it</h2>
+<p>The file <code>tb/tb_blinky.sv</code> is a test bench: code that never goes on the chip. It makes a clock, holds reset, and compares the LED with the right answer on 40 ticks. It sets <code>HALF_PERIOD</code> to 5 so you don't simulate millions of ticks.</p>
+<h3>See the signals</h3>
+<pre data-copy>surfer blinky.vcd</pre>
+<p>Add <code>clk</code>, <code>rst</code>, <code>count</code> and <code>led</code> from the <code>dut</code> block, short for "device under test". Then find these:</p>
+<ol><li><code>count</code> changes only on rising edges of <code>clk</code>.</li><li><code>count</code> runs 0, 1, 2, 3, 4, then returns to 0.</li><li><code>led</code> flips on the same tick that <code>count</code> returns to 0.</li></ol>
+<h3>Break it on purpose</h3>
+<p>In <code>rtl/blinky.sv</code>, change <code>HALF_PERIOD - 1</code> to <code>HALF_PERIOD - 2</code>. Predict which tick the test will complain about, then run <code>make blinky</code>.</p>
+<details><summary>Check your prediction</summary><p>The counter now runs 0 to 3, so the LED flips after four ticks instead of five. The test should stop at cycle 4, saying the LED is 1 when 0 was expected.</p></details>
+<p>Put it back to <code>- 1</code> and check that it passes again. A test you've never seen fail hasn't proved much.</p>
+</div></section>
+
+<section class="step band" id="exercise"><div class="in"><h2>Your turn: a pixel counter</h2>
+<p>A display is drawn one pixel at a time, left to right, so the FPGA must always know where it is on the line. Standard 1080p60 timing uses 2,200 pixel slots per line: 1,920 visible ones, plus a gap before the next line.</p>
+<ul>
+<li><code>x</code> counts 0, 1, 2 and so on up to <code>LINE_LENGTH - 1</code>, then returns to 0.</li>
+<li><code>x</code> moves only when <code>enable</code> is high. Otherwise it holds.</li>
+<li><code>line_end</code> is high only while <code>x</code> is on the last pixel and <code>enable</code> is high.</li>
+<li><code>rst</code> returns <code>x</code> to 0.</li></ul>
+<h3>How it should behave</h3>
+<p>This one has a line length of 10. Stop on pixel 9, switch <code>enable</code> off, and watch <code>line_end</code>.</p>
+<div class="board" style="border-radius:8px"><div class="sim" id="simB"></div></div>
+<h3>Write yours</h3>
+<p>Finish the two TODOs. Your code saves here as you type, but this page can't run it. Copy it into <code>exercise/pixel_counter.sv</code>, then test it:</p>
+<label for="code" class="st">pixel_counter.sv</label>
+<textarea id="code" spellcheck="false" autocapitalize="off" autocorrect="off"></textarea>
+<div class="row"><button class="pri" id="cpc">Copy my code</button><button id="rs">Start over</button><span class="st" id="cst" role="status"></span></div>
+<pre data-copy>make exercise</pre>
+<p>The unfinished version fails at cycle 9, which is expected. You're done when it prints <code>PASS: pixel_counter</code>. To see the signals, run <code>surfer pixel_counter.vcd</code>.</p>
+<details><summary>Hint 1</summary><p><code>line_end</code> is plain logic, so it's a single <code>assign</code> that combines two conditions with <code>&amp;&amp;</code>.</p></details>
+<details><summary>Hint 2</summary><p>The clocked block needs three cases, in this order: reset, end of line, and enabled. Do you need a fourth case for "hold"? Look at how <code>led</code> behaves in the blinker.</p></details>
+<details><summary>Show the solution</summary><pre id="sol"></pre></details>
+</div></section>
+
+<section class="step band" id="check"><div class="in"><h2>Check yourself</h2>
+<p>Answer each one in your head before you open it.</p>
+<details><summary>What's the difference between plain logic and a register?</summary><p>Plain logic follows its inputs all the time and remembers nothing. A register changes only on a clock tick and holds its value in between.</p></details>
+<details><summary>In a clocked block, a &lt;= b; is followed by b &lt;= a;. What happens on the tick?</summary><p>They swap. Both lines read the values from before the tick.</p></details>
+<details><summary>How many bits does a counter need to count from 0 to 2,199?</summary><p>12 bits. 11 bits only reach 2,047, and 12 reach 4,095.</p></details>
+</div></section>
+
+<section class="step band"><div class="in"><h2>Notes and files</h2>
+<p><label for="notes">Your notes for this lesson</label></p>
+<textarea id="notes" placeholder="What clicked, what didn't, questions for later"></textarea>
+<h3>All the lesson code</h3><div id="files"></div>
+<p>For more practice, the <a href="https://zipcpu.com/tutorial/">ZipCPU tutorial</a> starts with wires, registers and blinkers, and also uses Verilator.</p>
+<div class="row"><button id="back">Back to all lessons</button></div>
+</div></section>
+</main>
+
+<script type="application/json" id="src">{"rtl/blinky.sv": "// Toggles an LED every HALF_PERIOD clock cycles.\nmodule blinky #(\n    parameter int HALF_PERIOD = 12_000_000\n) (\n    input  logic clk,\n    input  logic rst,\n    output logic led\n);\n    localparam int W = $clog2(HALF_PERIOD);   // bits needed to count that far\n    localparam logic [W-1:0] LAST = W'(HALF_PERIOD - 1);\n\n    logic [W-1:0] count;\n\n    always_ff @(posedge clk) begin\n        if (rst) begin\n            count \u003c= '0;\n            led   \u003c= 1'b0;\n        end else if (count == LAST) begin\n            count \u003c= '0;\n            led   \u003c= ~led;\n        end else begin\n            count \u003c= count + 1'b1;\n        end\n    end\nendmodule\n", "tb/tb_blinky.sv": "// Self-checking test for blinky. It ends with PASS or an error.\nmodule tb_blinky;\n    localparam int HALF_PERIOD = 5;      // tiny, so the simulation is short\n\n    logic clk = 0, rst = 1, led;\n    always #5 clk = ~clk;                // one clock cycle = 10 ns\n\n    blinky #(.HALF_PERIOD(HALF_PERIOD)) dut (.clk, .rst, .led);\n\n    logic expected;\n\n    initial begin\n        $dumpfile(\"blinky.vcd\");\n        $dumpvars(0, tb_blinky);\n\n        repeat (3) @(posedge clk);       // hold reset for 3 cycles\n        @(negedge clk) rst = 0;          // change inputs away from the clock edge\n\n        for (int cycle = 1; cycle \u003c= 40; cycle++) begin\n            @(negedge clk);              // look halfway between clock edges\n            expected = ((cycle / HALF_PERIOD) % 2) == 1;\n            if (led !== expected)\n                $fatal(1, \"cycle %0d: led is %b, expected %b\", cycle, led, expected);\n        end\n        $display(\"PASS: blinky\");\n        $finish;\n    end\nendmodule\n", "exercise/pixel_counter.sv": "// EXERCISE: count pixels along one video line.\n//\n// While enable is high, x goes 0, 1, 2 ... LINE_LENGTH-1, then back to 0.\n// While enable is low, x holds its value.\n// line_end is high only while x is on the last pixel AND enable is high.\n// rst puts x back to 0.\nmodule pixel_counter #(\n    parameter int LINE_LENGTH = 2200\n) (\n    input  logic clk,\n    input  logic rst,\n    input  logic enable,\n    output logic [$clog2(LINE_LENGTH)-1:0] x,\n    output logic line_end\n);\n    localparam int W = $clog2(LINE_LENGTH);\n    localparam logic [W-1:0] LAST = W'(LINE_LENGTH - 1);\n\n    // TODO 1: replace 1'b0. This is plain logic with no memory.\n    assign line_end = 1'b0;\n\n    // TODO 2: finish this so x wraps after LAST and holds when enable is low.\n    always_ff @(posedge clk) begin\n        if (rst) x \u003c= '0;\n        else     x \u003c= x + 1'b1;\n    end\nendmodule\n", "tb/tb_pixel_counter.sv": "// Self-checking test for the exercise. You should not need to change it.\nmodule tb_pixel_counter;\n    localparam int LINE_LENGTH = 10;\n\n    logic clk = 0, rst = 1, enable = 0, line_end;\n    logic [$clog2(LINE_LENGTH)-1:0] x;\n    always #5 clk = ~clk;\n\n    pixel_counter #(.LINE_LENGTH(LINE_LENGTH)) dut (.clk, .rst, .enable, .x, .line_end);\n\n    int model = 0;                       // what x should be\n    int lines = 0;\n\n    initial begin\n        $dumpfile(\"pixel_counter.vcd\");\n        $dumpvars(0, tb_pixel_counter);\n\n        repeat (3) @(posedge clk);\n        @(negedge clk) rst = 0;\n\n        for (int cycle = 0; cycle \u003c 200; cycle++) begin\n            enable = (cycle \u003c 40) || ($urandom_range(3) != 0);  // steady, then random gaps\n            #1;                          // let plain logic settle\n            if (int'(x) != model)\n                $fatal(1, \"cycle %0d: x is %0d, expected %0d\", cycle, x, model);\n            if (line_end !== (enable && model == LINE_LENGTH - 1))\n                $fatal(1, \"cycle %0d: x is %0d, enable is %b, line_end is %b (wrong)\",\n                       cycle, x, enable, line_end);\n            if (line_end) lines++;\n            if (enable) model = (model == LINE_LENGTH - 1) ? 0 : model + 1;\n            @(negedge clk);\n        end\n\n        rst = 1;                         // reset must work mid-line too\n        @(negedge clk);\n        if (x != 0) $fatal(1, \"x is %0d after reset, expected 0\", x);\n        if (lines \u003c 5) $fatal(1, \"only %0d lines finished\", lines);\n        $display(\"PASS: pixel_counter (%0d lines)\", lines);\n        $finish;\n    end\nendmodule\n", "solution/pixel_counter.sv": "// SOLUTION: count pixels along one video line.\n//\n// While enable is high, x goes 0, 1, 2 ... LINE_LENGTH-1, then back to 0.\n// While enable is low, x holds its value.\n// line_end is high only while x is on the last pixel AND enable is high.\n// rst puts x back to 0.\nmodule pixel_counter #(\n    parameter int LINE_LENGTH = 2200\n) (\n    input  logic clk,\n    input  logic rst,\n    input  logic enable,\n    output logic [$clog2(LINE_LENGTH)-1:0] x,\n    output logic line_end\n);\n    localparam int W = $clog2(LINE_LENGTH);\n    localparam logic [W-1:0] LAST = W'(LINE_LENGTH - 1);\n\n    assign line_end = enable && (x == LAST);\n\n    always_ff @(posedge clk) begin\n        if (rst)           x \u003c= '0;\n        else if (line_end) x \u003c= '0;\n        else if (enable)   x \u003c= x + 1'b1;\n    end\nendmodule\n", "Makefile": "# make blinky     run the worked example\n# make exercise   run your pixel counter\n# make solution   run the reference answer\n# make clean      delete generated files\nVFLAGS = --binary --timing --trace --timescale 1ns/1ps -Wno-fatal\n\n.PHONY: blinky exercise solution clean\n\nblinky:\n\t@mkdir -p build\n\tverilator --quiet-exit $(VFLAGS) --top-module tb_blinky --Mdir build/blinky rtl/blinky.sv tb/tb_blinky.sv\n\t./build/blinky/Vtb_blinky\n\nexercise:\n\t@mkdir -p build\n\tverilator --quiet-exit $(VFLAGS) --top-module tb_pixel_counter --Mdir build/exercise exercise/pixel_counter.sv tb/tb_pixel_counter.sv\n\t./build/exercise/Vtb_pixel_counter\n\nsolution:\n\t@mkdir -p build\n\tverilator --quiet-exit $(VFLAGS) --top-module tb_pixel_counter --Mdir build/solution solution/pixel_counter.sv tb/tb_pixel_counter.sv\n\t./build/solution/Vtb_pixel_counter\n\nclean:\n\trm -rf build *.vcd\n"}</script>
+<script>{
+const $=i=>document.getElementById(i),esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const SRC=JSON.parse($('src').textContent),START=SRC['exercise/pixel_counter.sv'];
+const STEPS=[['setup','Set up'],['idea','The idea'],['test','Test and break'],['exercise','Exercise'],['check','Check yourself']];
+const LESSONS=[['Your first circuit','Clocks, registers and a test that checks itself. You write a pixel counter.','lesson-1'],
+['Video timing','Add a line counter, make full 1080p timing and save a test pattern as an image.'],
+['Serial port','Send text from the FPGA to your computer.'],
+['Crossing between clocks','Move data safely between the camera clock and the display clock.'],
+['A 3×3 image filter','Process camera pixels as they stream past, and match a Python version exactly.']];
+const prog={};
+
+/* copy */
+async function copy(t,say){try{await navigator.clipboard.writeText(t);say('Copied')}catch(e){say('Copy was blocked. Select the text and copy it yourself.')}}
+document.querySelectorAll('[data-copy]').forEach(p=>{const t=p.textContent,r=document.createElement('div');r.className='row';const b=document.createElement('button');b.textContent='Copy';b.onclick=()=>copy(t,m=>{b.textContent=m;setTimeout(()=>b.textContent='Copy',1800)});r.append(b);p.after(r)});
+const setup=()=>{let s='(\nset -e\nD="$HOME/fpga-lessons/lesson1"\nif [ -e "$D" ]; then echo "Already there: $D. Nothing was changed."; exit 0; fi\nmkdir -p "$D"/rtl "$D"/tb "$D"/exercise "$D"/solution\ncd "$D"\n';
+for(const f in SRC)s+=f==='Makefile'?`tr '~' '\\t' > Makefile <<'END_OF_FILE'\n${SRC[f].replace(/\t/g,'~')}END_OF_FILE\n`:`cat > ${f} <<'END_OF_FILE'\n${SRC[f]}END_OF_FILE\n`;
+return s+'echo "Lesson files are in $D"\n)\n'};
+$('mk').onclick=()=>copy(setup(),m=>$('mkst').textContent=m);
+window.setupCommand=setup;
+
+/* waveforms */
+function wave(svg,rows,h,n){const w=svg.clientWidth||600,L=w<460?76:104,H=46,cw=(w-L-4)/n,o=Math.max(0,h.length-n),v=h.slice(o);
+svg.setAttribute('height',rows.length*H+4);svg.setAttribute('viewBox',`0 0 ${w} ${rows.length*H+4}`);
+svg.innerHTML=`<rect x="${L+(v.length-1)*cw}" y="0" width="${cw}" height="100%" fill="#ffffff26"/>`+rows.map(([k,type],i)=>{const hi=i*H+10,lo=hi+26;let d='',t='';
+v.forEach((c,j)=>{const x=L+j*cw;if(type==='clk')d+=`${j?'V':'M'+x+' '}${j?hi:lo}${j?'':'V'+hi}H${x+cw/2}V${lo}H${x+cw}`;
+else if(type==='bit'){const y=c[k]?hi:lo;d+=(j?'V'+y:`M${x} ${y}`)+`H${x+cw}`}
+else{const e=Math.min(4,cw/4);d+=`M${x} ${(hi+lo)/2}L${x+e} ${hi}H${x+cw-e}L${x+cw} ${(hi+lo)/2}L${x+cw-e} ${lo}H${x+e}Z`;t+=`<text x="${x+cw/2}" y="${lo-8}" text-anchor="middle">${c[k]}</text>`}});
+return `<text x="0" y="${lo-7}">${k}</text><path d="${d}" fill="none" stroke="${k==='led'||k==='line_end'?'#f0b27a':'#fff'}" stroke-width="2"/>${t}`}).join('')}
+const cols=e=>e.clientWidth<460?8:16;
+{ // blinker
+const el=$('simA');el.innerHTML='<svg role="img" aria-label="Waveform of the clock, counter and LED"></svg><div class="row"><div class="led" id="led"></div><button class="pri" id="tick">Tick</button><button id="run">Run</button><button id="rst">Reset</button><label for="hp">HALF_PERIOD <b id="hpv">5</b><input type="range" id="hp" min="2" max="9" value="5"></label></div>';
+const svg=el.querySelector('svg');let hp=5,h=[],timer=0;
+const draw=()=>{wave(svg,[['clk','clk'],['count','bus'],['led','bit']],h,cols(svg));$('led').classList.toggle('on',!!h.at(-1).led)};
+const step=()=>{const c=h.at(-1);h.push(c.count>=hp-1?{count:0,led:1-c.led}:{count:c.count+1,led:c.led});if(h.length>64)h.shift()};
+const stop=()=>{clearInterval(timer);timer=0;$('run').textContent='Run'};
+const reset=()=>{h=[{count:0,led:0}]};
+reset();for(let i=0;i<13;i++)step();
+$('tick').onclick=()=>{step();draw()};
+$('run').onclick=()=>{if(timer)stop();else{timer=setInterval(()=>{if($('course').hidden)return stop();step();draw()},350);$('run').textContent='Pause'}};
+$('rst').onclick=()=>{stop();reset();draw()};
+$('hp').oninput=e=>{hp=+e.target.value;$('hpv').textContent=hp;reset();draw()};
+const roA=new ResizeObserver(draw);roA.observe(svg)}
+{ // pixel counter
+const N=10,el=$('simB');el.innerHTML='<svg role="img" aria-label="Waveform of the pixel counter"></svg><div class="row"><button class="pri" id="pt">Tick</button><button id="pe" aria-pressed="true">enable is on</button><button id="pr">Reset</button></div>';
+const svg=el.querySelector('svg');let en=1,h=[];
+const cell=x=>({enable:en,x,line_end:en&&x===N-1?1:0});
+const draw=()=>wave(svg,[['clk','clk'],['enable','bit'],['x','bus'],['line_end','bit']],h,cols(svg));
+const step=()=>{const c=h.at(-1);h.push(cell(c.enable?(c.x===N-1?0:c.x+1):c.x));if(h.length>64)h.shift()};
+const reset=()=>{h=[cell(0)]};
+reset();for(let i=0;i<7;i++)step();
+$('pt').onclick=()=>{step();draw()};$('pr').onclick=()=>{reset();draw()};
+$('pe').onclick=()=>{en=1-en;$('pe').textContent='enable is '+(en?'on':'off');$('pe').setAttribute('aria-pressed',!!en);h[h.length-1]=cell(h.at(-1).x);draw()};
+const roB=new ResizeObserver(draw);roB.observe(svg)}
+
+/* files, steps, list */
+$('sol').textContent=SRC['solution/pixel_counter.sv'];
+$('files').innerHTML=Object.keys(SRC).filter(f=>!f.startsWith('solution')).map(f=>`<details><summary>${f}</summary><pre>${esc(SRC[f])}</pre></details>`).join('');
+$('steps').innerHTML=STEPS.map(([i,n])=>`<a href="#${i}" data-s="${i}">${n}</a>`).join('');
+STEPS.forEach(([i])=>{const l=document.createElement('label');l.className='done';l.innerHTML=`<input type="checkbox" id="d-${i}" disabled> I've done this step`;$(i).firstElementChild.append(l);l.firstChild.onchange=e=>{prog[i]=e.target.checked;paint();put('lesson1-progress',{steps:{...prog}})}});
+function paint(){STEPS.forEach(([i])=>{$('d-'+i).checked=!!prog[i];document.querySelector(`[data-s=${i}]`).classList.toggle('ok',!!prog[i])});
+const n=STEPS.filter(([i])=>prog[i]).length;
+$('list').innerHTML=LESSONS.map(([t,d,id],k)=>`<div class="les ${id?'':'next'}"><div><h3>${k+1}. ${t}</h3><p>${d}</p></div>${id?`<div class="row"><span class="st">${n} of ${STEPS.length} steps done</span><button class="pri" data-go="${id}">${n===STEPS.length?'Review':n?'Continue':'Start'}</button></div>`:'<span class="st">Not written yet</span>'}</div>`).join('');
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{location.hash=b.dataset.go})}
+
+/* views */
+function route(jump){const h=location.hash.slice(1),st=STEPS.some(([i])=>i===h),L=h==='lesson-1'||st;$('course').hidden=L;$('lesson-1').hidden=!L;
+if(st)$(h).scrollIntoView();else if(jump)scrollTo(0,0)}
+addEventListener('hashchange',()=>route(true));$('back').onclick=()=>{location.hash='course'};
+
+/* saved work */
+let db=null;const busy={},want={},ready={};
+const sync=m=>$('sync').textContent=m;
+async function put(id,data){if(!db||!ready[id]){sync("Not saved: storage isn't available here");return}want[id]=data;if(busy[id])return;busy[id]=1;sync('Saving');
+try{while(want[id]){const d=want[id];want[id]=null;await db.doc('learn/'+id).set({...d,savedAt:new Date().toISOString()})}sync(Object.values(busy).filter(Boolean).length>1?'Saving':'Saved')}catch(e){sync("Couldn't save. Copy your code to be safe.")}busy[id]=0}
+const typed={};function field(id,key){const el=$(id);let t;el.addEventListener('input',()=>{typed[id]=1;clearTimeout(t);sync('Unsaved changes');t=setTimeout(()=>put(key,{text:el.value}),700)});
+el.addEventListener('blur',()=>{if(typed[id]&&t){clearTimeout(t);put(key,{text:el.value})}})}
+const lock=v=>{for(const i of['code','notes'])$(i).readOnly=v;$('rs').disabled=v};lock(true);
+$('code').value=START;field('code','lesson1-code');field('notes','lesson1-notes');
+$('code').addEventListener('keydown',e=>{if(e.key==='Tab'&&!e.target.readOnly&&!e.shiftKey&&!e.altKey){e.preventDefault();e.target.setRangeText('    ',e.target.selectionStart,e.target.selectionEnd,'end');e.target.dispatchEvent(new Event('input'))}});
+$('cpc').onclick=()=>copy($('code').value,m=>$('cst').textContent=m);
+let undo=null;$('rs').onclick=()=>{const c=$('code');if(undo!==null){c.value=undo;undo=null;$('rs').textContent='Start over';$('cst').textContent='Your code is back'}else{undo=c.value;c.value=START;$('rs').textContent='Undo';$('cst').textContent='Back to the starting code'}c.dispatchEvent(new Event('input'))};
+$('code').addEventListener('keydown',()=>{undo=null;$('rs').textContent='Start over'});
+paint();route(false);
+(async()=>{const slow=setTimeout(()=>sync('Still loading saved work'),10000);
+const local=()=>{try{localStorage.setItem('fpga-101:test','1');localStorage.removeItem('fpga-101:test');return{doc:k=>({get:async()=>{const d=JSON.parse(localStorage.getItem('fpga-101:'+k));return{exists:!!d,data:()=>d}},set:async d=>localStorage.setItem('fpga-101:'+k,JSON.stringify(d))})}}catch(e){return null}};
+try{db=window.claude?.use?await window.claude.use('db'):local()}catch(e){db=null}
+if(!db){clearTimeout(slow);sync("Work won't be saved in this view");STEPS.forEach(([i])=>$('d-'+i).disabled=false);lock(false);return}
+const load=async(id,fn)=>{const s=await db.doc('learn/'+id).get();if(s.exists)fn(s.data());if(s.metadata?.fromCache)throw 0;ready[id]=1};
+const fill=id=>d=>{if(typeof d.text==='string')$(id).value=d.text};
+const r=await Promise.allSettled([load('lesson1-progress',d=>{Object.assign(prog,d.steps||{});paint()}),load('lesson1-code',fill('code')),load('lesson1-notes',fill('notes'))]);
+clearTimeout(slow);if(r[0].status==='fulfilled')STEPS.forEach(([i])=>$('d-'+i).disabled=false);
+if(r.some(x=>x.status==='rejected'))sync("Couldn't load everything. Reload before you edit.");else{sync('Your work saves in this browser');lock(false)}})();
+}</script></body></html>
