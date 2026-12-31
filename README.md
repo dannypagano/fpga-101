@@ -13,6 +13,7 @@ Hands-on lessons for learning FPGA design in SystemVerilog, in small steps. Ever
 | 4. Crossing between clocks | Move data safely between two clocks | Planned |
 | 5. A 3×3 image filter | Build a streaming filter checked against Python | Planned |
 | 6. On-screen text | Draw letters and numbers over the picture, and show a live sensor reading | Planned |
+| 7. Bright and dark in one picture | Merge a high-gain and a low-gain reading of each pixel, then fit the result to an 8-bit display | Planned |
 
 ## Set up
 
