@@ -6,8 +6,9 @@
 #   make full      run the full versions, with settings
 #   make clean     delete generated files (never my/)
 #
-# Build messages are hidden, except mistakes and two warnings worth seeing:
-# IMPLICIT (a signal you never created) and LATCH (memory you didn't mean to make).
+# Build messages are hidden, except mistakes and three warnings worth seeing:
+# IMPLICIT (a signal you never created), LATCH (memory you didn't mean to make)
+# and WIDTHTRUNC (a value with more bits than the signal can hold).
 
 SHELL = /bin/bash
 .PHONY: start blinky pixel answers full clean
@@ -16,7 +17,7 @@ SHELL = /bin/bash
 define run
 @mkdir -p build
 @verilator --binary --timing --trace --timescale 1ns/1ns -Wno-fatal --top-module $(1) --Mdir build/$(@)_$(1) $(2) > build/$(@)_$(1).log 2>&1 || (grep -A 6 '%Error' build/$(@)_$(1).log | head -30; exit 1)
-@grep -A 2 -E '%Warning-(IMPLICIT|LATCH)' build/$(@)_$(1).log || true
+@grep -A 2 -E '%Warning-(IMPLICIT|LATCH|WIDTHTRUNC)' build/$(@)_$(1).log || true
 @./build/$(@)_$(1)/V$(1) | grep -v 'Verilog $$finish'
 endef
 
