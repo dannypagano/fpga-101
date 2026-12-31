@@ -35,3 +35,7 @@ Open `docs/index.html` in a browser for the full lesson, with waveforms you can 
 ## Tested with
 
 Verilator 5.020 on Ubuntu 24.04. Newer versions and macOS haven't been tested yet.
+
+## License
+
+[MIT](LICENSE)
