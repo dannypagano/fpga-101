@@ -4,6 +4,7 @@ Hands-on lessons for learning FPGA design in SystemVerilog. Everything runs in s
 
 | Lesson | What you build | Status |
 | --- | --- | --- |
+| [0. Clocks, bits and Verilog](lesson0/) | The basics: signals, clocks and syntax, with a short warm-up | Ready |
 | [1. Your first circuit](lesson1/) | An LED blinker and a pixel counter | Ready |
 | 2. Video timing | 1080p timing and a test pattern saved as an image | Planned |
 | 3. Serial port | Text sent from the FPGA to a computer | Planned |
@@ -22,15 +23,15 @@ Then run the first example:
 
 ```sh
 git clone https://github.com/dannypagano/fpga-101.git
-cd fpga-101/lesson1
-make blinky
+cd fpga-101/lesson0
+make demo
 ```
 
-You should see `PASS: blinky`.
+You should see `PASS: demo`. If you already know clocks and Verilog syntax, skip to [lesson 1](lesson1/).
 
 ## Interactive version
 
-Open `docs/index.html` in a browser for the full lesson, with waveforms you can step through and an editor that saves your work in that browser.
+Open `docs/index.html` in a browser for the full lessons, with waveforms you can step through and an editor that saves your work in that browser.
 
 ## Tested with
 
